@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Classic Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dceeff; --ink:#16213e; --muted:#4a5a7a; --card:#ffffff;
+    --yellow:#ffb703; --pink:#ff4d8d; --green:#22c55e; --orange:#ff7a1a; --blue:#2f7bff; --purple:#7c4dff;
+    --shadow:0 6px 0 rgba(22,33,62,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#131233; --ink:#ffffff; --muted:#b9bce0; --card:#232052; --shadow:0 6px 0 rgba(0,0,0,.4); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:44px;}
+  .wrap{max-width:760px; margin:0 auto; padding:20px 16px 40px;}
+  h1,h2{font-family:"Fredoka",sans-serif; margin:0;}
+  .hidden{display:none !important;}
+
+  /* ---------- Home ---------- */
+  .hero{text-align:center; padding:10px 0 6px;}
+  .hero .big-emoji{font-size:64px; line-height:1; display:block; animation:bob 1.6s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .hero .big-emoji{animation:none;} }
+  .hero h1{font-size:clamp(34px,9vw,52px); font-weight:700; letter-spacing:.5px;}
+  .hero p{color:var(--muted); font-weight:800; font-size:18px; margin:6px 0 0;}
+  .stars-pill{
+    display:inline-flex; align-items:center; gap:8px; margin-top:16px;
+    background:var(--yellow); color:#3a2a00; font-family:"Fredoka",sans-serif;
+    font-size:20px; font-weight:700; padding:10px 22px; border-radius:999px;
+    box-shadow:0 5px 0 #c98a00;
+  }
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:26px;}
+  @media (max-width:520px){ .grid{grid-template-columns:1fr;} }
+  .game-card{
+    background:var(--card); border-radius:26px; padding:22px 18px 18px; text-align:center;
+    box-shadow:var(--shadow); border:3px solid transparent;
+  }
+  .game-card .icon{
+    width:92px; height:92px; margin:0 auto 12px; border-radius:28px;
+    display:flex; align-items:center; justify-content:center; font-size:52px;
+  }
+  .game-card h2{font-size:26px;}
+  .game-card p{color:var(--muted); font-weight:700; margin:6px 0 4px; font-size:15px; line-height:1.4;}
+  .best{font-weight:900; font-size:14px; margin:8px 0 14px;}
+  .play-btn{
+    border:0; width:100%; padding:14px; border-radius:16px; color:#fff;
+    font-family:"Fredoka",sans-serif; font-size:21px; font-weight:700; letter-spacing:.5px;
+  }
+  .play-btn:active{transform:translateY(4px); box-shadow:none !important;}
+  .c-yellow .icon{background:#fff3d1;} .c-yellow .play-btn{background:var(--yellow); color:#3a2a00; box-shadow:0 5px 0 #c98a00;}
+  .c-pink .icon{background:#ffe0ec;}   .c-pink .play-btn{background:var(--pink); box-shadow:0 5px 0 #c2185b;}
+  .c-green .icon{background:#d9f7e3;}  .c-green .play-btn{background:var(--green); box-shadow:0 5px 0 #15803d;}
+  .c-orange .icon{background:#ffe6d1;} .c-orange .play-btn{background:var(--orange); box-shadow:0 5px 0 #c2510a;}
+  .tip{text-align:center; color:var(--muted); font-weight:800; margin-top:24px; font-size:15px;}
+
+  /* ---------- Game screens ---------- */
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:16px;}
+  .back-btn{
+    border:0; background:var(--card); color:var(--ink); border-radius:14px;
+    font-family:"Fredoka",sans-serif; font-size:18px; font-weight:700; padding:10px 18px;
+    box-shadow:var(--shadow); min-height:48px; white-space:nowrap; flex:none;
+  }
+  .topbar h2{font-size:clamp(24px,6vw,34px);}
+  .hud{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .hud .stat{
+    background:var(--card); border-radius:14px; padding:8px 16px; box-shadow:var(--shadow);
+    font-family:"Fredoka",sans-serif; font-size:19px; font-weight:700;
+  }
+  .hud .stat span{color:var(--muted); font-size:14px; display:block; font-family:"Nunito",sans-serif; font-weight:900;}
+  .big-btn{
+    border:0; border-radius:16px; padding:15px 30px; color:#fff;
+    font-family:"Fredoka",sans-serif; font-size:22px; font-weight:700;
+  }
+  .big-btn:active{transform:translateY(4px); box-shadow:none !important;}
+  .overlay{
+    position:absolute; inset:0; display:flex; flex-direction:column; gap:14px;
+    align-items:center; justify-content:center; text-align:center; padding:20px;
+    background:rgba(10,10,40,.55); border-radius:inherit; z-index:5; color:#fff;
+  }
+  .overlay .msg{font-family:"Fredoka",sans-serif; font-size:30px; font-weight:700; line-height:1.2;}
+  .overlay .sub{font-weight:800; font-size:17px; opacity:.92;}
+
+  /* Star catcher */
+  .sky{
+    position:relative; height:460px; max-height:62vh; border-radius:26px; overflow:hidden;
+    background:#1b2a5e radial-gradient(circle, rgba(255,255,255,.55) 1.5px, transparent 2px);
+    background-size:64px 64px; box-shadow:var(--shadow); touch-action:manipulation;
+  }
+  .falling{
+    position:absolute; font-size:46px; line-height:1; background:none; border:0; padding:6px;
+    min-width:56px; min-height:56px; transform:translateX(-50%);
+  }
+  .pop-score{
+    position:absolute; font-family:"Fredoka",sans-serif; font-weight:700; font-size:24px;
+    color:#ffd60a; pointer-events:none; transform:translateX(-50%); z-index:4;
+    animation:floatUp .7s ease-out forwards; text-shadow:0 2px 0 rgba(0,0,0,.4);
+  }
+  @keyframes floatUp{to{transform:translate(-50%,-52px); opacity:0;}}
+  .shake{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  /* Memory */
+  .memory-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  @media (max-width:420px){ .memory-grid{gap:9px;} }
+  .mem-card{
+    aspect-ratio:3/4; border:0; border-radius:18px; padding:0; position:relative;
+    background:transparent; perspective:600px;
+  }
+  .mem-inner{position:absolute; inset:0; transition:transform .35s; transform-style:preserve-3d;}
+  .mem-card.flipped .mem-inner{transform:rotateY(180deg);}
+  .mem-face{
+    position:absolute; inset:0; border-radius:18px; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(34px,10vw,52px); backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    box-shadow:var(--shadow);
+  }
+  .mem-back{background:var(--pink); color:#fff; font-family:"Fredoka",sans-serif; font-weight:700;}
+  .mem-front{background:var(--card); transform:rotateY(180deg);}
+  .mem-card.matched .mem-front{background:#d9f7e3; outline:3px solid var(--green);}
+  .win-box{
+    margin-top:18px; background:var(--card); border-radius:22px; padding:22px; text-align:center; box-shadow:var(--shadow);
+  }
+  .win-box .msg{font-family:"Fredoka",sans-serif; font-size:28px; font-weight:700;}
+  .win-box p{color:var(--muted); font-weight:800;}
+  .win-box .big-btn{background:var(--pink); box-shadow:0 5px 0 #c2185b;}
+
+  /* Penalty */
+  .pitch{background:#1e9e4a; border-radius:26px; padding:18px 14px 22px; box-shadow:var(--shadow); position:relative; overflow:hidden;}
+  .goal{
+    position:relative; height:250px; border:6px solid #fff; border-bottom:0; border-radius:6px 6px 0 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.28) 0 2px, transparent 2px 26px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 2px, transparent 2px 26px),
+      rgba(0,60,25,.35);
+  }
+  .zones{position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); z-index:3;}
+  .zone{background:transparent; border:0; border-radius:0; min-height:44px;}
+  .zone:active{background:rgba(255,214,10,.35);}
+  .keeper{
+    position:absolute; font-size:56px; line-height:1; z-index:2; pointer-events:none;
+    transform:translate(-50%,-50%); transition:left .35s ease, top .35s ease;
+    left:50%; top:62%;
+  }
+  .ball{
+    position:absolute; font-size:44px; line-height:1; z-index:4; pointer-events:none;
+    transform:translate(-50%,-50%); transition:left .35s ease, top .35s ease, font-size .35s ease;
+  }
+  .shot-dots{text-align:center; font-size:24px; letter-spacing:6px; margin-top:14px; min-height:76px; padding-top:52px;}
+  .result-line{
+    text-align:center; font-family:"Fredoka",sans-serif; font-weight:700; color:#fff;
+    font-size:clamp(24px,7vw,34px); min-height:44px; margin-top:6px; text-shadow:0 2px 0 rgba(0,0,0,.3);
+  }
+  .pitch .center{text-align:center; margin-top:10px;}
+  .pitch .big-btn{background:var(--yellow); color:#3a2a00; box-shadow:0 5px 0 #c98a00;}
+
+  /* Chicken */
+  .farm{
+    position:relative; background:#8a5a2b; border-radius:26px; padding:22px 14px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .holes{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .hole{
+    aspect-ratio:1; border:0; border-radius:50%; position:relative; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 68%, #4a2f14 58%, #6b4420 60%, #7d5226 100%);
+    font-size:clamp(44px,14vw,68px); line-height:1; padding:0;
+  }
+  .hole .chick{display:block; transform:translateY(155%); transition:transform .16s ease-out;}
+  .hole.up .chick{transform:translateY(6%);}
+  .hole.bonked .chick{transform:translateY(155%) rotate(20deg);}
+
+  .confetti{position:fixed; top:-14px; width:11px; height:16px; z-index:50; pointer-events:none; border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home">
+    <div class="hero">
+      <span class="big-emoji" aria-hidden="true">🎮</span>
+      <h1>Classic Game</h1>
+      <p>Pick a game, Choose! 4 fun games — tap one and play!</p>
+      <div class="stars-pill">⭐ My Stars: <span id="total-stars">0</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="game-card c-yellow">
+        <div class="icon" aria-hidden="true">⭐</div>
+        <h2>Star Catcher</h2>
+        <p>Stars are falling! Tap them fast. Don't tap the bombs! 💣</p>
+        <div class="best">🏆 Best: <span id="best-stars">0</span></div>
+        <button class="play-btn" data-go="stars">▶ PLAY</button>
+      </div>
+
+      <div class="game-card c-pink">
+        <div class="icon" aria-hidden="true">🧠</div>
+        <h2>Memory Match</h2>
+        <p>Flip the cards and find all the matching pairs.</p>
+        <div class="best">🏆 Best: <span id="best-memory">—</span></div>
+        <button class="play-btn" data-go="memory">▶ PLAY</button>
+      </div>
+
+      <div class="game-card c-green">
+        <div class="icon" aria-hidden="true">⚽</div>
+        <h2>Penalty Shootout</h2>
+        <p>Tap a corner of the goal to shoot. Beat the keeper!</p>
+        <div class="best">🏆 Best: <span id="best-penalty">0</span> goals</div>
+        <button class="play-btn" data-go="penalty">▶ PLAY</button>
+      </div>
+
+      <div class="game-card c-orange">
+        <div class="icon" aria-hidden="true">🐔</div>
+        <h2>Tap the Chicken</h2>
+        <p>The chickens pop up and hide. Tap them before they run!</p>
+        <div class="best">🏆 Best: <span id="best-chicken">0</span></div>
+        <button class="play-btn" data-go="chicken">▶ PLAY</button>
+      </div>
+    </div>
+
+    <p class="tip">🔊 Turn your sound on for fun game sounds!</p>
+  </section>
+
+  <!-- ============ STAR CATCHER ============ -->
+  <section id="view-stars" class="hidden">
+    <div class="topbar"><button class="back-btn" data-go="home">← Games</button><h2>⭐ Star Catcher</h2></div>
+    <div class="hud">
+      <div class="stat"><span>SCORE</span><b id="star-score">0</b></div>
+      <div class="stat"><span>TIME</span><b id="star-time">30</b>s</div>
+      <div class="stat"><span>BEST</span><b id="star-best">0</b></div>
+    </div>
+    <div class="sky" id="sky">
+      <div class="overlay" id="star-overlay">
+        <div class="msg">Tap the falling stars! ⭐</div>
+        <div class="sub">Star = +10 points<br>Bomb 💣 = −20 points. Watch out!</div>
+        <button class="big-btn" id="star-start" style="background:var(--yellow);color:#3a2a00;box-shadow:0 5px 0 #c98a00;">▶ START</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MEMORY ============ -->
+  <section id="view-memory" class="hidden">
+    <div class="topbar"><button class="back-btn" data-go="home">← Games</button><h2>🧠 Memory Match</h2></div>
+    <div class="hud">
+      <div class="stat"><span>PAIRS</span><b id="mem-pairs">0 / 6</b></div>
+      <div class="stat"><span>TRIES</span><b id="mem-tries">0</b></div>
+      <div class="stat"><span>BEST</span><b id="mem-best">—</b></div>
+    </div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="win-box hidden" id="mem-win">
+      <div class="msg">🎉 You found them all!</div>
+      <p id="mem-win-text"></p>
+      <button class="big-btn" id="mem-again">▶ PLAY AGAIN</button>
+    </div>
+    <div style="text-align:center;margin-top:18px;">
+      <button class="big-btn" id="mem-new" style="background:var(--pink);box-shadow:0 5px 0 #c2185b;">🔀 New Cards</button>
+    </div>
+  </section>
+
+  <!-- ============ PENALTY ============ -->
+  <section id="view-penalty" class="hidden">
+    <div class="topbar"><button class="back-btn" data-go="home">← Games</button><h2>⚽ Penalty Shootout</h2></div>
+    <div class="hud">
+      <div class="stat"><span>GOALS</span><b id="pen-goals">0</b></div>
+      <div class="stat"><span>SHOTS LEFT</span><b id="pen-left">5</b></div>
+      <div class="stat"><span>BEST</span><b id="pen-best">0</b></div>
+    </div>
+    <div class="pitch" id="pitch">
+      <div class="goal" id="goal">
+        <div class="keeper" id="keeper" aria-hidden="true">🧤</div>
+        <div class="zones" id="zones"></div>
+      </div>
+      <div class="shot-dots" id="shot-dots" aria-label="Your shots"></div>
+      <div class="result-line" id="pen-result">Tap a corner to shoot! ⚽</div>
+      <div class="center hidden" id="pen-again-wrap">
+        <button class="big-btn" id="pen-again">▶ PLAY AGAIN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHICKEN ============ -->
+  <section id="view-chicken" class="hidden">
+    <div class="topbar"><button class="back-btn" data-go="home">← Games</button><h2>🐔 Tap the Chicken</h2></div>
+    <div class="hud">
+      <div class="stat"><span>SCORE</span><b id="chick-score">0</b></div>
+      <div class="stat"><span>TIME</span><b id="chick-time">30</b>s</div>
+      <div class="stat"><span>BEST</span><b id="chick-best">0</b></div>
+    </div>
+    <div class="farm" id="farm">
+      <div class="holes" id="holes"></div>
+      <div class="overlay" id="chick-overlay">
+        <div class="msg">Tap the chickens! 🐔</div>
+        <div class="sub">Chicken = +10 points<br>Golden chick 🐥 = +30 points!</div>
+        <button class="big-btn" id="chick-start" style="background:var(--orange);box-shadow:0 5px 0 #c2510a;">▶ START</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- sound ---------- */
+  var audioCtx = null;
+  function beep(freq, dur, type){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.15));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.15));
+    }catch(e){}
+  }
+  function fanfare(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ beep(f,0.22,"triangle"); }, i*130); }); }
+
+  /* ---------- stars / bests (this visit only) ---------- */
+  var best = { stars:0, memory:null, penalty:0, chicken:0 };
+  var totalStars = 0;
+  function addStars(n){ totalStars += n; $("total-stars").textContent = totalStars; }
+  function refreshBests(){
+    $("best-stars").textContent = best.stars;
+    $("best-memory").textContent = best.memory === null ? "—" : best.memory + " tries";
+    $("best-penalty").textContent = best.penalty;
+    $("best-chicken").textContent = best.chicken;
+    $("star-best").textContent = best.stars;
+    $("mem-best").textContent = best.memory === null ? "—" : best.memory + " tries";
+    $("pen-best").textContent = best.penalty;
+    $("chick-best").textContent = best.chicken;
+  }
+
+  function confetti(){
+    var colors = ["#ffb703","#ff4d8d","#22c55e","#2f7bff","#ff7a1a","#7c4dff"];
+    for(var i=0;i<45;i++){
+      var c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random()*100 + "vw";
+      c.style.background = colors[i % colors.length];
+      document.body.appendChild(c);
+      (function(el){
+        var x = 0, y = -20, rot = Math.random()*360, drift = (Math.random()-0.5)*3, speed = 3 + Math.random()*4;
+        var t = setInterval(function(){
+          y += speed; x += drift; rot += 9;
+          el.style.transform = "translate(" + x + "px," + y + "px) rotate(" + rot + "deg)";
+          if(y > window.innerHeight + 30){ clearInterval(t); el.remove(); }
+        }, 16);
+      })(c);
+    }
+  }
+
+  /* ---------- navigation ---------- */
+  var timers = [];
+  function every(fn, ms){ var t = setInterval(fn, ms); timers.push(t); return t; }
+  function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function stopAll(){ timers.forEach(function(t){ clearInterval(t); clearTimeout(t); }); timers = []; }
+
+  var views = ["home","stars","memory","penalty","chicken"];
+  function show(name){
+    stopAll();
+    views.forEach(function(v){ $("view-" + v).classList.toggle("hidden", v !== name); });
+    window.scrollTo(0,0);
+    if(name === "memory") newMemory();
+    if(name === "penalty") newPenalty();
+    if(name === "stars") resetStars();
+    if(name === "chicken") resetChicken();
+    refreshBests();
+  }
+  document.querySelectorAll("[data-go]").forEach(function(btn){
+    btn.addEventListener("click", function(){ beep(660,0.08,"triangle"); show(btn.getAttribute("data-go")); });
+  });
+
+  /* =====================================================
+     STAR CATCHER
+  ===================================================== */
+  var starScore = 0, starTime = 30, starPlaying = false;
+  function resetStars(){
+    starPlaying = false; starScore = 0; starTime = 30;
+    $("star-score").textContent = "0"; $("star-time").textContent = "30";
+    $("sky").querySelectorAll(".falling,.pop-score").forEach(function(e){ e.remove(); });
+    $("star-overlay").classList.remove("hidden");
+    $("star-overlay").querySelector(".msg").textContent = "Tap the falling stars! ⭐";
+    $("star-overlay").querySelector(".sub").innerHTML = "Star = +10 points<br>Bomb 💣 = −20 points. Watch out!";
+    $("star-start").textContent = "▶ START";
+  }
+  function spawnFalling(){
+    if(!starPlaying) return;
+    var sky = $("sky");
+    var isBomb = Math.random() < 0.16;
+    var el = document.createElement("button");
+    el.className = "falling";
+    el.textContent = isBomb ? "💣" : (Math.random() < 0.12 ? "🌟" : "⭐");
+    el.setAttribute("aria-label", isBomb ? "Bomb, do not tap" : "Star, tap it");
+    var x = 8 + Math.random()*84;
+    el.style.left = x + "%"; el.style.top = "-60px";
+    sky.appendChild(el);
+    var y = -60, speed = 2.2 + Math.random()*2.6 + (30 - starTime) * 0.05;
+    var fall = every(function(){
+      y += speed; el.style.top = y + "px";
+      if(y > sky.clientHeight + 10){ clearInterval(fall); el.remove(); }
+    }, 16);
+    el.addEventListener("pointerdown", function(ev){
+      ev.preventDefault();
+      if(!starPlaying) return;
+      clearInterval(fall);
+      var pts = isBomb ? -20 : (el.textContent === "🌟" ? 30 : 10);
+      starScore = Math.max(0, starScore + pts);
+      $("star-score").textContent = starScore;
+      var pop = document.createElement("div");
+      pop.className = "pop-score";
+      pop.textContent = (pts > 0 ? "+" : "") + pts;
+      pop.style.color = isBomb ? "#ff5a5a" : "#ffd60a";
+      pop.style.left = x + "%"; pop.style.top = y + "px";
+      sky.appendChild(pop);
+      setTimeout(function(){ pop.remove(); }, 720);
+      if(isBomb){
+        beep(140, 0.3, "sawtooth");
+        sky.classList.remove("shake"); void sky.offsetWidth; sky.classList.add("shake");
+      } else {
+        beep(pts === 30 ? 1180 : 880, 0.12, "triangle");
+      }
+      el.remove();
+    });
+  }
+  function startStars(){
+    resetStars();
+    $("star-overlay").classList.add("hidden");
+    starPlaying = true;
+    beep(784,0.15,"triangle");
+    every(spawnFalling, 620);
+    spawnFalling();
+    every(function(){
+      starTime--;
+      $("star-time").textContent = Math.max(0, starTime);
+      if(starTime <= 5 && starTime > 0) beep(990,0.07,"sine");
+      if(starTime <= 0) endStars();
+    }, 1000);
+  }
+  function endStars(){
+    starPlaying = false; stopAll();
+    $("sky").querySelectorAll(".falling").forEach(function(e){ e.remove(); });
+    var isBest = starScore > best.stars;
+    if(isBest) best.stars = starScore;
+    var earned = Math.floor(starScore / 50);
+    addStars(earned); refreshBests();
+    fanfare(); if(starScore >= 150) confetti();
+    $("star-overlay").querySelector(".msg").textContent =
+      starScore >= 250 ? "🏆 WOW! Super star catcher!" :
+      starScore >= 150 ? "🎉 Great job, Choose!" :
+      starScore >= 60  ? "👏 Well done!" : "💪 Good try! Play again!";
+    $("star-overlay").querySelector(".sub").innerHTML =
+      "Your score: <b>" + starScore + "</b>" + (isBest ? " — new best! 🏆" : "") +
+      (earned > 0 ? "<br>You earned ⭐ " + earned + " stars!" : "");
+    $("star-start").textContent = "▶ PLAY AGAIN";
+    $("star-overlay").classList.remove("hidden");
+  }
+  $("star-start").addEventListener("click", startStars);
+
+  /* =====================================================
+     MEMORY MATCH
+  ===================================================== */
+  var memFirst = null, memLock = false, memPairs = 0, memTries = 0;
+  var MEM_EMOJIS = ["⚽","🐔","🚀","🍕","🎮","🦁"];
+  function newMemory(){
+    memFirst = null; memLock = false; memPairs = 0; memTries = 0;
+    $("mem-pairs").textContent = "0 / 6"; $("mem-tries").textContent = "0";
+    $("mem-win").classList.add("hidden");
+    var deck = MEM_EMOJIS.concat(MEM_EMOJIS);
+    for(var i = deck.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
+    var grid = $("memory-grid");
+    grid.innerHTML = "";
+    deck.forEach(function(emoji){
+      var card = document.createElement("button");
+      card.className = "mem-card";
+      card.setAttribute("aria-label", "Hidden card");
+      card.innerHTML = '<span class="mem-inner">' +
+        '<span class="mem-face mem-back">?</span>' +
+        '<span class="mem-face mem-front">' + emoji + '</span></span>';
+      card.dataset.emoji = emoji;
+      card.addEventListener("click", function(){ flipCard(card); });
+      grid.appendChild(card);
+    });
+  }
+  function flipCard(card){
+    if(memLock || card.classList.contains("flipped")) return;
+    card.classList.add("flipped");
+    beep(700, 0.08, "triangle");
+    if(!memFirst){ memFirst = card; return; }
+    memTries++; $("mem-tries").textContent = memTries;
+    var first = memFirst; memFirst = null;
+    if(first.dataset.emoji === card.dataset.emoji){
+      first.classList.add("matched"); card.classList.add("matched");
+      memPairs++; $("mem-pairs").textContent = memPairs + " / 6";
+      beep(1046, 0.18, "triangle");
+      if(memPairs === 6) winMemory();
+    } else {
+      memLock = true;
+      later(function(){
+        first.classList.remove("flipped"); card.classList.remove("flipped");
+        memLock = false;
+      }, 750);
+    }
+  }
+  function winMemory(){
+    var isBest = best.memory === null || memTries < best.memory;
+    if(isBest) best.memory = memTries;
+    var earned = memTries <= 8 ? 5 : memTries <= 12 ? 4 : 3;
+    addStars(earned); refreshBests();
+    fanfare(); confetti();
+    $("mem-win-text").innerHTML =
+      "You did it in <b>" + memTries + " tries</b>" + (isBest ? " — new best! 🏆" : "") +
+      "<br>You earned ⭐ " + earned + " stars!";
+    $("mem-win").classList.remove("hidden");
+  }
+  $("mem-new").addEventListener("click", function(){ beep(660,0.08,"triangle"); newMemory(); });
+  $("mem-again").addEventListener("click", function(){ beep(660,0.08,"triangle"); newMemory(); });
+
+  /* =====================================================
+     PENALTY SHOOTOUT
+  ===================================================== */
+  var penGoals = 0, penShots = 0, penBusy = false, penBall = null;
+  var ZONE_POS = [
+    {x:17,y:26},{x:50,y:26},{x:83,y:26},
+    {x:17,y:74},{x:50,y:74},{x:83,y:74}
+  ];
+  (function buildZones(){
+    var zones = $("zones");
+    var names = ["top left","top middle","top right","bottom left","bottom middle","bottom right"];
+    ZONE_POS.forEach(function(pos, i){
+      var z = document.createElement("button");
+      z.className = "zone";
+      z.setAttribute("aria-label", "Shoot " + names[i]);
+      z.addEventListener("click", function(){ shoot(i); });
+      zones.appendChild(z);
+    });
+  })();
+  function placeBallAtSpot(){
+    var goal = $("goal"), pitch = $("pitch");
+    if(!penBall){
+      penBall = document.createElement("div");
+      penBall.className = "ball"; penBall.textContent = "⚽";
+      pitch.appendChild(penBall);
+    }
+    penBall.style.fontSize = "44px";
+    penBall.style.left = (pitch.clientWidth / 2) + "px";
+    penBall.style.top = (goal.offsetTop + goal.offsetHeight + 42) + "px";
+  }
+  function newPenalty(){
+    penGoals = 0; penShots = 0; penBusy = false;
+    $("pen-goals").textContent = "0"; $("pen-left").textContent = "5";
+    $("shot-dots").textContent = "";
+    $("pen-result").textContent = "Tap a corner to shoot! ⚽";
+    $("pen-again-wrap").classList.add("hidden");
+    var k = $("keeper"); k.style.left = "50%"; k.style.top = "62%"; k.textContent = "🧤";
+    later(placeBallAtSpot, 30);
+  }
+  function shoot(zone){
+    if(penBusy || penShots >= 5) return;
+    penBusy = true;
+    beep(300, 0.12, "square");
+    var keeperZone = Math.floor(Math.random() * 6);
+    var goal = $("goal"), pitch = $("pitch");
+    var target = ZONE_POS[zone], dive = ZONE_POS[keeperZone];
+    var k = $("keeper");
+    k.style.left = dive.x + "%"; k.style.top = dive.y + "%";
+    penBall.style.fontSize = "30px";
+    penBall.style.left = (goal.offsetLeft + goal.clientWidth * target.x / 100) + "px";
+    penBall.style.top = (goal.offsetTop + goal.clientHeight * target.y / 100) + "px";
+
+    later(function(){
+      penShots++;
+      var scored = keeperZone !== zone;
+      if(scored){
+        penGoals++;
+        $("pen-result").textContent = ["⚽ GOOOAL! 🎉","⚽ GOAL! The crowd goes wild! 🙌","⚽ GOAL! What a shot, Choose! 🔥"][penGoals % 3];
+        beep(880,0.2,"triangle"); setTimeout(function(){ beep(1174,0.25,"triangle"); },140);
+      } else {
+        $("pen-result").textContent = "🧤 SAVED! The keeper got it!";
+        beep(220,0.3,"sawtooth");
+      }
+      $("pen-goals").textContent = penGoals;
+      $("pen-left").textContent = 5 - penShots;
+      $("shot-dots").textContent += scored ? "⚽" : "❌";
+
+      later(function(){
+        if(penShots >= 5){ endPenalty(); return; }
+        k.style.left = "50%"; k.style.top = "62%";
+        placeBallAtSpot();
+        $("pen-result").textContent = "Shoot again! ⚽";
+        penBusy = false;
+      }, 1300);
+    }, 400);
+  }
+  function endPenalty(){
+    var isBest = penGoals > best.penalty;
+    if(isBest) best.penalty = penGoals;
+    addStars(penGoals); refreshBests();
+    $("pen-result").textContent =
+      penGoals === 5 ? "🏆 PERFECT! 5 goals! You are a star!" :
+      penGoals >= 4 ? "🎉 Amazing! " + penGoals + " goals!" :
+      penGoals >= 2 ? "👏 Well done! " + penGoals + " goals!" :
+      "💪 " + penGoals + (penGoals === 1 ? " goal" : " goals") + ". Try again, champion!";
+    if(penGoals >= 4){ fanfare(); confetti(); }
+    else if(penGoals > 0) fanfare();
+    $("pen-again-wrap").classList.remove("hidden");
+    penBusy = false;
+  }
+  $("pen-again").addEventListener("click", function(){ beep(660,0.08,"triangle"); newPenalty(); });
+
+  /* =====================================================
+     TAP THE CHICKEN
+  ===================================================== */
+  var chickScore = 0, chickTime = 30, chickPlaying = false, holeEls = [];
+  (function buildHoles(){
+    var holes = $("holes");
+    for(var i = 0; i < 9; i++){
+      var h = document.createElement("button");
+      h.className = "hole";
+      h.setAttribute("aria-label", "Hole " + (i + 1));
+      h.innerHTML = '<span class="chick">🐔</span>';
+      (function(hole){
+        hole.addEventListener("pointerdown", function(ev){
+          ev.preventDefault();
+          if(!chickPlaying || !hole.classList.contains("up")) return;
+          var golden = hole.dataset.golden === "1";
+          var pts = golden ? 30 : 10;
+          chickScore += pts;
+          $("chick-score").textContent = chickScore;
+          beep(golden ? 1318 : 950, 0.12, "triangle");
+          hole.classList.remove("up");
+          hole.classList.add("bonked");
+          setTimeout(function(){ hole.classList.remove("bonked"); }, 200);
+        });
+      })(h);
+      holes.appendChild(h);
+      holeEls.push(h);
+    }
+  })();
+  function resetChicken(){
+    chickPlaying = false; chickScore = 0; chickTime = 30;
+    $("chick-score").textContent = "0"; $("chick-time").textContent = "30";
+    holeEls.forEach(function(h){ h.classList.remove("up","bonked"); });
+    $("chick-overlay").classList.remove("hidden");
+    $("chick-overlay").querySelector(".msg").textContent = "Tap the chickens! 🐔";
+    $("chick-overlay").querySelector(".sub").innerHTML = "Chicken = +10 points<br>Golden chick 🐥 = +30 points!";
+    $("chick-start").textContent = "▶ START";
+  }
+  function popChicken(){
+    if(!chickPlaying) return;
+    var free = holeEls.filter(function(h){ return !h.classList.contains("up"); });
+    if(!free.length) return;
+    var hole = free[Math.floor(Math.random() * free.length)];
+    var golden = Math.random() < 0.14;
+    hole.dataset.golden = golden ? "1" : "0";
+    hole.querySelector(".chick").textContent = golden ? "🐥" : "🐔";
+    hole.classList.add("up");
+    var stay = Math.max(520, 900 - (30 - chickTime) * 12);
+    later(function(){ hole.classList.remove("up"); }, stay);
+  }
+  function startChicken(){
+    resetChicken();
+    $("chick-overlay").classList.add("hidden");
+    chickPlaying = true;
+    beep(784,0.15,"triangle");
+    popChicken();
+    every(popChicken, 640);
+    every(function(){ if(chickTime <= 15) popChicken(); }, 950);
+    every(function(){
+      chickTime--;
+      $("chick-time").textContent = Math.max(0, chickTime);
+      if(chickTime <= 5 && chickTime > 0) beep(990,0.07,"sine");
+      if(chickTime <= 0) endChicken();
+    }, 1000);
+  }
+  function endChicken(){
+    chickPlaying = false; stopAll();
+    holeEls.forEach(function(h){ h.classList.remove("up"); });
+    var isBest = chickScore > best.chicken;
+    if(isBest) best.chicken = chickScore;
+    var earned = Math.floor(chickScore / 60);
+    addStars(earned); refreshBests();
+    fanfare(); if(chickScore >= 200) confetti();
+    $("chick-overlay").querySelector(".msg").textContent =
+      chickScore >= 280 ? "🏆 Chicken champion!" :
+      chickScore >= 180 ? "🎉 Great tapping, Choose!" :
+      chickScore >= 80  ? "👏 Well done!" : "💪 Good try! Play again!";
+    $("chick-overlay").querySelector(".sub").innerHTML =
+      "Your score: <b>" + chickScore + "</b>" + (isBest ? " — new best! 🏆" : "") +
+      (earned > 0 ? "<br>You earned ⭐ " + earned + " stars!" : "");
+    $("chick-start").textContent = "▶ PLAY AGAIN";
+    $("chick-overlay").classList.remove("hidden");
+  }
+  $("chick-start").addEventListener("click", startChicken);
+
+  refreshBests();
+})();
+</script>
+</body>
+</html>
